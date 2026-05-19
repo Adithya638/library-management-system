@@ -1,0 +1,290 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+class Library
+{
+private:
+    int bookID;
+    string title;
+    string author;
+    bool issued;
+
+public:
+    void addBook();
+    void displayBooks();
+    void searchBook();
+    void issueBook();
+    void returnBook();
+};
+
+void Library::addBook()
+{
+    ofstream file("library.txt", ios::app);
+
+    cout << "\nEnter Book ID: ";
+    cin >> bookID;
+
+    cin.ignore();
+
+    cout << "Enter Book Title: ";
+    getline(cin, title);
+
+    cout << "Enter Author Name: ";
+    getline(cin, author);
+
+    issued = false;
+
+    file << bookID << "|"
+         << title << "|"
+         << author << "|"
+         << issued << endl;
+
+    file.close();
+
+    cout << "\nBook Added Successfully!\n";
+}
+
+void Library::displayBooks()
+{
+    ifstream file("library.txt");
+
+    string line;
+
+    cout << "\n========== BOOK RECORDS ==========\n";
+
+    while (getline(file, line))
+    {
+        cout << line << endl;
+    }
+
+    file.close();
+}
+
+void Library::searchBook()
+{
+    ifstream file("library.txt");
+
+    int choice;
+    bool found = false;
+
+    cout << "\nSearch By:\n";
+    cout << "1. Title\n";
+    cout << "2. Author\n";
+
+    cout << "\nEnter Choice: ";
+    cin >> choice;
+
+    cin.ignore();
+
+    string keyword;
+    cout << "Enter Search Keyword: ";
+    getline(cin, keyword);
+
+    string line;
+
+    while (getline(file, line))
+    {
+        int pos1 = line.find("|");
+        int pos2 = line.find("|", pos1 + 1);
+        int pos3 = line.find("|", pos2 + 1);
+
+        string fileTitle = line.substr(pos1 + 1, pos2 - pos1 - 1);
+        string fileAuthor = line.substr(pos2 + 1, pos3 - pos2 - 1);
+
+        if ((choice == 1 && fileTitle.find(keyword) != string::npos) ||
+            (choice == 2 && fileAuthor.find(keyword) != string::npos))
+        {
+            cout << "\nBook Found:\n";
+            cout << line << endl;
+
+            found = true;
+        }
+    }
+
+    file.close();
+
+    if (!found)
+    {
+        cout << "\nNo Matching Book Found!\n";
+    }
+}
+
+void Library::issueBook()
+{
+    ifstream file("library.txt");
+    ofstream temp("temp.txt");
+
+    int searchID;
+    bool found = false;
+
+    cout << "\nEnter Book ID to Issue: ";
+    cin >> searchID;
+
+    string line;
+
+    while (getline(file, line))
+    {
+        int pos1 = line.find("|");
+        int pos2 = line.find("|", pos1 + 1);
+        int pos3 = line.find("|", pos2 + 1);
+
+        int fileID = stoi(line.substr(0, pos1));
+        string fileTitle = line.substr(pos1 + 1, pos2 - pos1 - 1);
+        string fileAuthor = line.substr(pos2 + 1, pos3 - pos2 - 1);
+        bool fileIssued = stoi(line.substr(pos3 + 1));
+
+        if (fileID == searchID)
+        {
+            found = true;
+
+            if (fileIssued)
+            {
+                cout << "\nBook Already Issued!\n";
+            }
+            else
+            {
+                fileIssued = true;
+                cout << "\nBook Issued Successfully!\n";
+            }
+
+            temp << fileID << "|"
+                 << fileTitle << "|"
+                 << fileAuthor << "|"
+                 << fileIssued << endl;
+        }
+        else
+        {
+            temp << line << endl;
+        }
+    }
+
+    file.close();
+    temp.close();
+
+    remove("library.txt");
+    rename("temp.txt", "library.txt");
+
+    if (!found)
+    {
+        cout << "\nBook Not Found!\n";
+    }
+}
+
+void Library::returnBook()
+{
+    ifstream file("library.txt");
+    ofstream temp("temp.txt");
+
+    int searchID;
+    bool found = false;
+
+    cout << "\nEnter Book ID to Return: ";
+    cin >> searchID;
+
+    string line;
+
+    while (getline(file, line))
+    {
+        int pos1 = line.find("|");
+        int pos2 = line.find("|", pos1 + 1);
+        int pos3 = line.find("|", pos2 + 1);
+
+        int fileID = stoi(line.substr(0, pos1));
+        string fileTitle = line.substr(pos1 + 1, pos2 - pos1 - 1);
+        string fileAuthor = line.substr(pos2 + 1, pos3 - pos2 - 1);
+        bool fileIssued = stoi(line.substr(pos3 + 1));
+
+        if (fileID == searchID)
+        {
+            found = true;
+
+            if (!fileIssued)
+            {
+                cout << "\nBook Was Not Issued!\n";
+            }
+            else
+            {
+                fileIssued = false;
+                cout << "\nBook Returned Successfully!\n";
+            }
+
+            temp << fileID << "|"
+                 << fileTitle << "|"
+                 << fileAuthor << "|"
+                 << fileIssued << endl;
+        }
+        else
+        {
+            temp << line << endl;
+        }
+    }
+
+    file.close();
+    temp.close();
+
+    remove("library.txt");
+    rename("temp.txt", "library.txt");
+
+    if (!found)
+    {
+        cout << "\nBook Not Found!\n";
+    }
+}
+
+int main()
+{
+    Library l;
+
+    int choice;
+
+    do
+    {
+        cout << "\n========== LIBRARY MANAGEMENT SYSTEM ==========\n";
+
+        cout << "1. Add Book\n";
+        cout << "2. Display Books\n";
+        cout << "3. Search Book\n";
+        cout << "4. Issue Book\n";
+        cout << "5. Return Book\n";
+        cout << "6. Exit\n";
+
+        cout << "\nEnter Your Choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+        case 1:
+            l.addBook();
+            break;
+
+        case 2:
+            l.displayBooks();
+            break;
+
+        case 3:
+            l.searchBook();
+            break;
+
+        case 4:
+            l.issueBook();
+            break;
+
+        case 5:
+            l.returnBook();
+            break;
+
+        case 6:
+            cout << "\nExiting Program...\n";
+            break;
+
+        default:
+            cout << "\nInvalid Choice! Try Again.\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
